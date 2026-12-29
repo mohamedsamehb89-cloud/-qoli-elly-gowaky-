@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -25,200 +24,262 @@ h1{font-size:27px;margin:8px}
 header p{font-size:16px}
 .container{max-width:750px;margin:20px auto}
 .card{
- background:#fff;
- padding:20px;
- border-radius:20px;
- margin-bottom:18px;
+ background:#fff;padding:20px;
+ border-radius:20px;margin-bottom:18px;
  box-shadow:0 4px 15px #dba9c733;
  border:1px solid #f3d2e5;
 }
-h3{margin-top:0}
 textarea,input{
- width:100%;
- padding:14px;
+ width:100%;padding:14px;
  border:1px solid #e4c9e4;
- border-radius:12px;
- font-size:16px;
+ border-radius:12px;font-size:16px;
  font-family:inherit;
- outline-color:#d83e91;
 }
 textarea{min-height:110px;resize:vertical}
 button{
- border:0;
- border-radius:12px;
- padding:12px 18px;
- background:#d83287;
- color:white;
- font-size:15px;
- font-weight:bold;
- cursor:pointer;
+ border:0;border-radius:12px;
+ padding:12px 18px;background:#d83287;
+ color:white;font-size:15px;
+ font-weight:bold;cursor:pointer;
 }
-.emojis{
- display:flex;
- flex-wrap:wrap;
- gap:7px;
- margin:12px 0;
-}
-.emojis button{
- background:#fff0f6;
- color:#64215c;
- font-size:23px;
- padding:7px;
-}
-.message{
- background:#fff0f6;
- border:1px solid #f4c5df;
- border-radius:15px;
- padding:16px;
- margin:12px 0;
- overflow-wrap:anywhere;
-}
-.message p{white-space:pre-wrap}
-.comment{
- background:#f6effb;
- border-radius:12px;
- padding:12px;
- margin:8px 0;
-}
+.emojis{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.emojis button{background:#fff0f6;color:#64215c;font-size:23px;padding:7px}
+.message{background:#fff0f6;border:1px solid #f4c5df;border-radius:15px;padding:16px;margin:12px 0}
+.message p{white-space:pre-wrap;overflow-wrap:anywhere}
+.comment{background:#f6effb;border-radius:12px;padding:12px;margin:8px 0}
 .small{color:#956b91;font-size:12px}
 footer{text-align:center;padding:20px}
 </style>
 </head>
 <body>
-
 <header>
- <h1>💗 قولي اللي جواكي محدش بيجري وراكي 💗</h1>
- <p>مساحتك الآمنة للكلام بكل صدق وراحة ❤️</p>
+<h1>💗 قولي اللي جواكي محدش بيجري وراكي 💗</h1>
+<p>مساحتك للكلام بكل صدق وراحة ❤️</p>
 </header>
-
 <div class="container">
-
 <section class="card">
- <h3>✍️ اكتبي رسالتك هنا</h3>
- <textarea id="message" placeholder="اكتبي رسالتك بكل حرية..."></textarea>
-
- <div class="emojis" id="emojiBar">
-  <button type="button">❤️</button>
-  <button type="button">😍</button>
-  <button type="button">🥰</button>
-  <button type="button">😘</button>
-  <button type="button">🌹</button>
-  <button type="button">🌸</button>
-  <button type="button">✨</button>
-  <button type="button">😊</button>
-  <button type="button">😂</button>
-  <button type="button">🥺</button>
-  <button type="button">💜</button>
-  <button type="button">🤍</button>
- </div>
-
- <button onclick="sendMessage()">إرسال الرسالة 💌</button>
-</section>
-
-<section class="card">
- <h3>💬 الرسائل</h3>
- <div id="messages"></div>
-</section>
-
+<h3>✍️ اكتبي رسالتك هنا</h3>
+<textarea id="message" placeholder="اكتبي رسالتك بكل حرية..."></textarea>
+<div class="emojis" id="emojiBar">
+<button type="button">❤️</button>
+<button type="button">😍</button>
+<button type="button">🥰</button>
+<button type="button">😘</button>
+<button type="button">🌹</button>
+<button type="button">🌸</button>
+<button type="button">✨</button>
+<button type="button">😊</button>
+<button type="button">😂</button>
+<button type="button">🥺</button>
+<button type="button">💜</button>
+<button type="button">🤍</button>
 </div>
-
+<button id="sendBtn">إرسال الرسالة 💌</button>
+</section>
+<section class="card">
+<h3>💬 الرسائل</h3>
+<div id="messages">جاري التحميل...</div>
+</section>
+</div>
 <footer>دائماً ... هنا لكي ❤️</footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
-const messageBox=document.getElementById('message');
-const messagesBox=document.getElementById('messages');
+firebase.initializeApp({
+ apiKey:"AIzaSyBHTo_4naGc9_J2Hyz3fyUtb1DELRoEqG4",
+ authDomain:"qoli-elly-gowaki-e803e.firebaseapp.com",
+ projectId:"qoli-elly-gowaki-e803e",
+ storageBucket:"qoli-elly-gowaki-e803e.firebasestorage.app",
+ messagingSenderId:"772723025217",
+ appId:"1:772723025217:web:b8ed0f1c91f0126f192dc0"
+});
 
-document.querySelectorAll('#emojiBar button').forEach(btn=>{
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+const ADMIN_EMAIL="mohamedsamehb89@gmail.com";
+let user=null;
+let admin=false;
+let unsubscribe=null;
+let commentListeners=[];
+
+const messageBox=document.getElementById("message");
+const messagesBox=document.getElementById("messages");
+
+document.querySelectorAll("#emojiBar button").forEach(btn=>{
  btn.onclick=()=>{
-  const start=messageBox.selectionStart;
-  const end=messageBox.selectionEnd;
-  const emoji=btn.textContent;
-  messageBox.value=
-   messageBox.value.slice(0,start)+emoji+
-   messageBox.value.slice(end);
+  const a=messageBox.selectionStart;
+  const b=messageBox.selectionEnd;
+  messageBox.value=messageBox.value.slice(0,a)+btn.textContent+messageBox.value.slice(b);
   messageBox.focus();
  };
 });
 
-let messages=JSON.parse(localStorage.getItem('demoMessages')||'[]');
-
-function save(){
- localStorage.setItem('demoMessages',JSON.stringify(messages));
+async function loginGuest(){
+ try{
+  await auth.signInAnonymously();
+ }catch(e){alert(e.message)}
 }
 
-function sendMessage(){
- const value=messageBox.value.trim();
- if(!value)return alert('اكتبي رسالتك الأول ❤️');
-
- messages.unshift({
-  text:value,
-  date:new Date().toLocaleString('ar-EG'),
-  comments:[]
- });
- save();
- messageBox.value='';
- render();
+async function loginAdmin(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  const result=await auth.signInWithPopup(provider);
+  if(result.user.email.toLowerCase()!==ADMIN_EMAIL){
+   await auth.signOut();
+   alert("هذا الحساب ليس حساب الأدمن");
+  }
+ }catch(e){alert(e.message)}
 }
 
-function addComment(index){
- const input=document.getElementById('comment-'+index);
- const value=input.value.trim();
- if(!value)return;
- messages[index].comments.push(value);
- save();
- render();
+function stopListeners(){
+ if(unsubscribe)unsubscribe();
+ commentListeners.forEach(fn=>fn());
+ commentListeners=[];
 }
 
-function render(){
- messagesBox.innerHTML='';
-
- if(messages.length===0){
-  messagesBox.textContent='لسه مفيش رسائل... 💗';
+auth.onAuthStateChanged(u=>{
+ user=u;
+ if(!u){
+  stopListeners();
+  showLogin();
   return;
  }
+ admin=!!u.email && u.email.toLowerCase()===ADMIN_EMAIL;
+ if(!u.isAnonymous && !admin){
+  auth.signOut();
+  return;
+ }
+ showApp();
+ loadMessages();
+});
 
- messages.forEach((m,i)=>{
-  const item=document.createElement('div');
-  item.className='message';
-
-  const title=document.createElement('strong');
-  title.textContent='💌 رسالة جديدة';
-
-  const date=document.createElement('div');
-  date.className='small';
-  date.textContent=m.date;
-
-  const content=document.createElement('p');
-  content.textContent=m.text;
-
-  item.append(title,date,content);
-
-  const commentTitle=document.createElement('h4');
-  commentTitle.textContent='💬 التعليقات';
-  item.append(commentTitle);
-
-  m.comments.forEach(c=>{
-   const comment=document.createElement('div');
-   comment.className='comment';
-   comment.textContent=c;
-   item.append(comment);
-  });
-
-  const input=document.createElement('input');
-  input.id='comment-'+i;
-  input.placeholder='اكتبي تعليقك...';
-
-  const button=document.createElement('button');
-  button.textContent='إضافة تعليق 💜';
-  button.style.marginTop='10px';
-  button.onclick=()=>addComment(i);
-
-  item.append(input,button);
-  messagesBox.append(item);
- });
+function showLogin(){
+ messagesBox.replaceChildren();
+ const box=document.createElement("div");
+ const guest=document.createElement("button");
+ guest.textContent="دخول صاحبة الرسالة 💜";
+ guest.onclick=loginGuest;
+ const owner=document.createElement("button");
+ owner.textContent="دخول الأدمن 👑";
+ owner.style.marginRight="8px";
+ owner.onclick=loginAdmin;
+ box.append(guest,owner);
+ messagesBox.append(box);
+ messageBox.disabled=true;
+ document.getElementById("sendBtn").disabled=true;
 }
 
-render();
+function showApp(){
+ messageBox.disabled=admin;
+ document.getElementById("sendBtn").disabled=admin;
+}
+ async function sendMessage(){
+ const value=messageBox.value.trim();
+ if(!value)return alert("اكتبي رسالتك الأول ❤️");
+
+ try{
+  await db.collection("messages").add({
+   ownerUid:user.uid,
+   text:value,
+   date:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  messageBox.value="";
+  alert("تم إرسال رسالتك ❤️");
+ }catch(e){
+  alert("تعذر إرسال الرسالة: "+e.message);
+ }
+}
+
+document.getElementById("sendBtn").onclick=sendMessage;
+
+function loadMessages(){
+ stopListeners();
+
+ let query=db.collection("messages");
+ if(!admin)query=query.where("ownerUid","==",user.uid);
+
+ unsubscribe=query.orderBy("date","desc").onSnapshot(snapshot=>{
+  commentListeners.forEach(fn=>fn());
+  commentListeners=[];
+  messagesBox.replaceChildren();
+
+  if(snapshot.empty){
+   messagesBox.textContent="لسه مفيش رسائل 💗";
+   return;
+  }
+
+  snapshot.forEach(doc=>{
+   const m=doc.data();
+   const item=document.createElement("div");
+   item.className="message";
+
+   const title=document.createElement("strong");
+   title.textContent="💌 رسالة جديدة";
+
+   const content=document.createElement("p");
+   content.textContent=m.text;
+
+   const commentsTitle=document.createElement("h4");
+   commentsTitle.textContent="💬 التعليقات";
+
+   const commentsBox=document.createElement("div");
+
+   const input=document.createElement("input");
+   input.placeholder="اكتبي تعليقك...";
+
+   const button=document.createElement("button");
+   button.textContent="إضافة تعليق 💜";
+   button.style.marginTop="10px";
+
+   button.onclick=async()=>{
+    const value=input.value.trim();
+    if(!value)return;
+
+    button.disabled=true;
+    try{
+     await db.collection("messages").doc(doc.id)
+      .collection("comments").add({
+       authorUid:user.uid,
+       authorRole:admin?"admin":"owner",
+       text:value,
+       date:firebase.firestore.FieldValue.serverTimestamp()
+      });
+     input.value="";
+    }catch(e){
+     alert("تعذر إضافة التعليق: "+e.message);
+    }
+    button.disabled=false;
+   };
+
+   item.append(title,content,commentsTitle,commentsBox,input,button);
+   messagesBox.append(item);
+
+   const stop=db.collection("messages").doc(doc.id)
+    .collection("comments").orderBy("date","asc")
+    .onSnapshot(comments=>{
+     commentsBox.replaceChildren();
+     comments.forEach(c=>{
+      const d=document.createElement("div");
+      d.className="comment";
+
+      const author=document.createElement("strong");
+      author.textContent=c.data().authorRole==="admin"?
+       "الأدمن 👑":"صاحبة الرسالة 💜";
+
+      const text=document.createElement("p");
+      text.textContent=c.data().text;
+
+      d.append(author,text);
+      commentsBox.append(d);
+     });
+    });
+   commentListeners.push(stop);
+  });
+ },e=>alert("خطأ في تحميل الرسائل: "+e.message));
+}
 </script>
 </body>
 </html>
