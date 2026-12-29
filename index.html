@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قولي اللي جواكي ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0f5,#f5eaff);
+ color:#54205d;
+ padding:18px;
+}
+header{
+ text-align:center;
+ background:#ffe0ed;
+ border-radius:22px;
+ padding:30px 12px;
+ border:1px solid #f5b6d5;
+}
+h1{font-size:27px;margin:8px}
+header p{font-size:16px}
+.container{max-width:750px;margin:20px auto}
+.card{
+ background:#fff;
+ padding:20px;
+ border-radius:20px;
+ margin-bottom:18px;
+ box-shadow:0 4px 15px #dba9c733;
+ border:1px solid #f3d2e5;
+}
+h3{margin-top:0}
+textarea,input{
+ width:100%;
+ padding:14px;
+ border:1px solid #e4c9e4;
+ border-radius:12px;
+ font-size:16px;
+ font-family:inherit;
+ outline-color:#d83e91;
+}
+textarea{min-height:110px;resize:vertical}
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px 18px;
+ background:#d83287;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.emojis{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin:12px 0;
+}
+.emojis button{
+ background:#fff0f6;
+ color:#64215c;
+ font-size:23px;
+ padding:7px;
+}
+.message{
+ background:#fff0f6;
+ border:1px solid #f4c5df;
+ border-radius:15px;
+ padding:16px;
+ margin:12px 0;
+ overflow-wrap:anywhere;
+}
+.message p{white-space:pre-wrap}
+.comment{
+ background:#f6effb;
+ border-radius:12px;
+ padding:12px;
+ margin:8px 0;
+}
+.small{color:#956b91;font-size:12px}
+footer{text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>💗 قولي اللي جواكي محدش بيجري وراكي 💗</h1>
+ <p>مساحتك الآمنة للكلام بكل صدق وراحة ❤️</p>
+</header>
+
+<div class="container">
+
+<section class="card">
+ <h3>✍️ اكتبي رسالتك هنا</h3>
+ <textarea id="message" placeholder="اكتبي رسالتك بكل حرية..."></textarea>
+
+ <div class="emojis" id="emojiBar">
+  <button type="button">❤️</button>
+  <button type="button">😍</button>
+  <button type="button">🥰</button>
+  <button type="button">😘</button>
+  <button type="button">🌹</button>
+  <button type="button">🌸</button>
+  <button type="button">✨</button>
+  <button type="button">😊</button>
+  <button type="button">😂</button>
+  <button type="button">🥺</button>
+  <button type="button">💜</button>
+  <button type="button">🤍</button>
+ </div>
+
+ <button onclick="sendMessage()">إرسال الرسالة 💌</button>
+</section>
+
+<section class="card">
+ <h3>💬 الرسائل</h3>
+ <div id="messages"></div>
+</section>
+
+</div>
+
+<footer>دائماً ... هنا لكي ❤️</footer>
+
+<script>
+const messageBox=document.getElementById('message');
+const messagesBox=document.getElementById('messages');
+
+document.querySelectorAll('#emojiBar button').forEach(btn=>{
+ btn.onclick=()=>{
+  const start=messageBox.selectionStart;
+  const end=messageBox.selectionEnd;
+  const emoji=btn.textContent;
+  messageBox.value=
+   messageBox.value.slice(0,start)+emoji+
+   messageBox.value.slice(end);
+  messageBox.focus();
+ };
+});
+
+let messages=JSON.parse(localStorage.getItem('demoMessages')||'[]');
+
+function save(){
+ localStorage.setItem('demoMessages',JSON.stringify(messages));
+}
+
+function sendMessage(){
+ const value=messageBox.value.trim();
+ if(!value)return alert('اكتبي رسالتك الأول ❤️');
+
+ messages.unshift({
+  text:value,
+  date:new Date().toLocaleString('ar-EG'),
+  comments:[]
+ });
+ save();
+ messageBox.value='';
+ render();
+}
+
+function addComment(index){
+ const input=document.getElementById('comment-'+index);
+ const value=input.value.trim();
+ if(!value)return;
+ messages[index].comments.push(value);
+ save();
+ render();
+}
+
+function render(){
+ messagesBox.innerHTML='';
+
+ if(messages.length===0){
+  messagesBox.textContent='لسه مفيش رسائل... 💗';
+  return;
+ }
+
+ messages.forEach((m,i)=>{
+  const item=document.createElement('div');
+  item.className='message';
+
+  const title=document.createElement('strong');
+  title.textContent='💌 رسالة جديدة';
+
+  const date=document.createElement('div');
+  date.className='small';
+  date.textContent=m.date;
+
+  const content=document.createElement('p');
+  content.textContent=m.text;
+
+  item.append(title,date,content);
+
+  const commentTitle=document.createElement('h4');
+  commentTitle.textContent='💬 التعليقات';
+  item.append(commentTitle);
+
+  m.comments.forEach(c=>{
+   const comment=document.createElement('div');
+   comment.className='comment';
+   comment.textContent=c;
+   item.append(comment);
+  });
+
+  const input=document.createElement('input');
+  input.id='comment-'+i;
+  input.placeholder='اكتبي تعليقك...';
+
+  const button=document.createElement('button');
+  button.textContent='إضافة تعليق 💜';
+  button.style.marginTop='10px';
+  button.onclick=()=>addComment(i);
+
+  item.append(input,button);
+  messagesBox.append(item);
+ });
+}
+
+render();
+</script>
+</body>
+</html>
